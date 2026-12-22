@@ -1,0 +1,28 @@
+[Desktop Entry]
+Type=Application
+Name=Open-Tangerine
+GenericName=File Converter
+Comment=Drag a file, tap Shift, drop — convert, compress and act on files locally
+Exec=tangerine-linux %F
+Icon=tangerine-linux
+Terminal=false
+Categories=Utility;
+Keywords=convert;converter;compress;pdf;image;video;audio;radial;
+StartupNotify=false
+Actions=convert;tools;actions;preferences;
+
+[Desktop Action convert]
+Name=Convert Wheel
+Exec=tangerine-linux --summon convert
+
+[Desktop Action tools]
+Name=Tools Wheel
+Exec=tangerine-linux --summon tools
+
+[Desktop Action actions]
+Name=Actions Wheel
+Exec=tangerine-linux --summon actions
+
+[Desktop Action preferences]
+Name=Preferences
+Exec=tangerine-linux --preferences

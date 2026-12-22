@@ -1,173 +1,256 @@
+<p align="center"><img src="assests/tangerine.png" width="128" alt="Open-Tangerine icon"></p>
+
 # Open-Tangerine for Linux
 
-**Drag. Tap. Already Done.**  
-*A context-aware, Liquid Glass radial file converter and toolbox for Linux—right under your cursor.*
+**Drag. Tap. Done.**
+*Convert, compress and act on files right under your cursor, locally, without opening an app.*
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=flat-square&logo=python)
-![PyQt6](https://img.shields.io/badge/UI-PyQt6%20Liquid%20Glass-FF7E14?style=flat-square)
-![Platform](https://img.shields.io/badge/Platform-Linux%20(X11%20%2F%20XWayland)-success?style=flat-square&logo=linux)
-![License](https://img.shields.io/badge/License-GPL--3.0-orange?style=flat-square)
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.10%2B-blue.svg?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/UI-PyQt6-FF7E14.svg?style=flat-square" alt="UI: PyQt6">
+  <img src="https://img.shields.io/badge/Platform-Linux%20%28X11%20%2F%20Wayland%29-success.svg?style=flat-square&logo=linux&logoColor=white" alt="Platform: Linux (X11 / Wayland)">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-orange.svg?style=flat-square" alt="License: GPL-3.0"></a>
+</p>
 
-**Open-Tangerine for Linux** brings the iconic macOS *"Drag + Modifier"* radial workflow (inspired by [Tangerine for Mac](https://tangerineformac.com/) and [Open-Tangerine](https://github.com/sintaxerrorpvtltd/Open-Tangerine)) natively to the Linux desktop. 
+An open-source Linux take on the *drag + modifier* radial workflow of
+[Tangerine for Mac](https://tangerineformac.com/). Start dragging files in your file manager, tap
+**Shift**, **Alt** or **Ctrl**, and drop them on the wheel that opens under the cursor. The result
+is saved next to the original. Nothing is uploaded, and there are no accounts or size limits.
 
-Instead of opening bulky applications or uploading private files to sketchy cloud converters, simply **start dragging any file(s)** from your Linux file manager, tap **`Shift`**, **`Alt`**, or **`Ctrl`**, and drop the file onto a 60 FPS **Liquid Glass radial wheel** that blooms open directly beneath your cursor.
+> Independent community project. Not affiliated with Tangerine for Mac.
 
----
-
-## Key Features
-
-- **60 FPS Liquid Glass Radial UI:** Built with custom `QPainterPath` vector icons (zero emojis), refractive multi-stop gradients, specular rim lighting, and smooth spring hover physics.
-- **Context-Aware Dynamic Slices:** The wheel automatically inspects the file extensions you are currently dragging and displays *only* the conversion targets and tools that make sense for those specific files.
-- **100% Local & Non-Destructive:** Zero uploads, zero accounts, zero file size quotas. Original files are never modified, and existing output files are never overwritten (automatic `_1`, `_2` suffix protection).
-- **Three Gesture Wheels in One:**
-  - **`Shift` + Drag → Convert:** Instant single or batch format conversion across Images, Video, Audio, PDFs, Documents, Subtitles, and Data files.
-  - **`Alt` + Drag → Toolbox:** Interactive mini-editors for Image/Media Compression, Resize & Rotate, Audio/Video Trimming, PDF Merging/Splitting, EXIF Metadata Stripping, and Archive/Audio Extraction.
-  - **`Ctrl` + Drag → Quick Actions:** Picture-in-Picture Draggable Floating Shelf (`FLOAT`), Copy Absolute Path, Open Folder in Terminal, SHA-256 Checksum to Clipboard, Copy/Move to Folder, and Instant `.zip` Archiving.
-
----
-
-## The 3 Gesture Modes
-
-### 1. `Shift` while Dragging — **Convert Wheel** *(Tangerine Orange)*
-Dynamically adapts its slices based on what you are holding:
-| Input File Type | Available Radial Conversion Targets |
-| :--- | :--- |
-| **Images** (`.png`, `.jpg`, `.webp`, `.bmp`, `.tiff`, `.gif`, `.heic`, `.avif`) | `PNG`, `JPG`, `WEBP`, `PDF` *(combines multiple images into 1 PDF)*, `AVIF` |
-| **Vectors** (`.svg`) | `PNG`, `PDF` *(high-resolution vector render via `QSvgRenderer`)* |
-| **Videos** (`.mp4`, `.mkv`, `.mov`, `.webm`, `.avi`) | `MP4`, `WEBM`, `GIF`, `MP3`, `WAV` |
-| **Audio** (`.mp3`, `.wav`, `.flac`, `.ogg`, `.m4a`, `.opus`) | `MP3`, `WAV`, `FLAC`, `OGG` |
-| **PDF Documents** (`.pdf`) | `PNG`, `TXT` *(+ extracts embedded images)*, `DOCX`, or `PDF` *(merges multiple PDFs)* |
-| **Subtitles** (`.srt`, `.vtt`) | `VTT`, `SRT`, `TXT` *(strips timestamps & cue numbers)* |
-| **Structured Data** (`.csv`, `.json`) | `JSON` ↔ `CSV` |
-| **Office / Docs** (`.docx`, `.md`, `.txt`, `.epub`) | `PDF`, `DOCX`, `EPUB`, `TXT` *(via Pandoc / LibreOffice)* |
-
-### 2. `Alt` while Dragging — **Toolbox Wheel** *(Sky Cyan)*
-| Tool Slice | Behavior |
-| :--- | :--- |
-| **COMPRESS** | Opens an interactive quality slider (`15%–95%`) for images or runs H.264 `CRF 28` / `128k` audio compression for media. |
-| **RESIZE** | Opens an interactive scale (`10%–200%`) and rotation (`90°`, `180°`, `270°`) modal. |
-| **CLEAN EXIF** | Strips all camera metadata and GPS coordinates while preserving upright EXIF photo orientation. |
-| **MERGE** | Appears automatically when dragging 2+ PDFs or 2+ Images; binds them into a single PDF document. |
-| **SPLIT** | Splits a multi-page PDF into individual `filename_page_N.pdf` files. |
-| **TRIM** | Opens an interactive start-offset & duration trimmer for audio and video files (lossless stream copy via `ffmpeg`). |
-| **EXTRACT** | Extracts text + embedded images from `.pdf`, rips `.mp3` audio from video files, or unpacks `.zip` archives. |
-
-### 3. `Ctrl` while Dragging — **Actions Wheel** *(Amethyst Violet)*
-| Action Slice | Behavior |
-| :--- | :--- |
-| **FLOAT** | Pins files into an always-on-top **Floating Shelf Window**. Drag files back *out* of the shelf into Discord, Slack, browsers, or other folders anytime. |
-| **COPY PATH** | Copies the absolute file path(s) directly to your system clipboard. |
-| **TERMINAL** | Opens your default Linux terminal emulator (`gnome-terminal`, `konsole`, `kitty`, `alacritty`, `xfce4-terminal`) directly in the file's parent directory. |
-| **SHA256** | Computes the `SHA-256` cryptographic hash of the dropped file(s) and copies it to your clipboard. |
-| **COPY / MOVE** | Prompts for a destination folder and copies or moves the batch cleanly. |
-| **SHARE** | Bundles all dropped files into a compressed `_archive.zip` right next to the originals. |
+<table>
+  <tr>
+    <td align="center"><img src="images/wheel-convert.png" width="340" alt="Convert wheel for a PNG: JPG, WEBP, AVIF, TIFF and PDF"><br><b>Convert</b> (<code>Shift</code>), dragging a PNG</td>
+    <td align="center"><img src="images/wheel-tools.png" width="340" alt="Tools wheel for a video: Compress, Trim, Mute and Audio"><br><b>Tools</b> (<code>Alt</code>), dragging a video</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="images/wheel-actions.png" width="340" alt="Actions wheel: Float, Copy, Move, Copy Path, Terminal, ZIP and SHA-256"><br><b>Actions</b> (<code>Ctrl</code>), dragging a PDF</td>
+    <td align="center"><img src="images/wheel-merge.png" width="340" alt="Tools wheel for three PDFs: Merge, Split, Compress, Rotate and Images"><br><b>Tools</b>, dragging three PDFs (Merge appears)</td>
+  </tr>
+</table>
 
 ---
 
-## Project Architecture
+## How it works
+
+1. **Start dragging** one or more files (or folders) in Files/Nautilus, Dolphin, Nemo, Thunar…
+2. **Tap a key** while still holding the mouse button:
+
+   | Key (default) | Wheel | Colour |
+   | :-- | :-- | :-- |
+   | `Shift` | **Convert** — change format | orange |
+   | `Alt` | **Tools** — compress, resize, trim, merge… | cyan |
+   | `Ctrl` | **Actions** — float, copy/move, copy path, terminal… | violet |
+
+   One tap is enough. You don't need to keep holding the key, so the file manager never sees
+   Shift/Ctrl/Alt + drop. Tap another key, or hover the pills under the wheel, to switch wheels.
+3. **Drop on a slice.** Progress shows in a small toast you can cancel. When it's done you get
+   **Show in Folder** / **Open**.
+
+The wheel only offers what makes sense for what you're holding. A PNG doesn't get "→ PNG", a
+Word file gets no image tools, and a slice whose helper program isn't installed is dimmed with
+the exact install command.
+
+**Keyboard on the wheel:** `←` `→` choose · `Enter` run · `1`–`9` run slice N · `Tab` switch wheel ·
+`Esc` close.
+
+### Safe by default
+
+- Your originals are never modified and existing files are never overwritten (`photo_1.jpg`, `photo_2.jpg`…).
+- Drops are always accepted as a *copy*, so a Shift-drag can't make the file manager delete the source.
+- Optional **Replace originals** (Preferences) moves originals to the **Trash**, never deletes them.
+- Cancelling stops the running tool right away and removes the half-written output.
+- If a compressed file isn't smaller, it's thrown away and you're told: "already as small as it gets".
+
+---
+
+## The wheels
+
+### Convert (`Shift`)
+
+| You drop | You can get |
+| :-- | :-- |
+| **Images**: png, jpg, webp, avif, tiff, bmp, gif, heic¹ | PNG · JPG · WEBP · AVIF · TIFF · PDF (several images → **one** PDF) · GIF → MP4 |
+| **SVG** | PNG · JPG · WEBP (sharp, ≥1024 px) · PDF (vector) |
+| **Video**: mp4, mov, mkv, webm, avi… | MP4 · WEBM · MOV · MKV · GIF · MP3 · WAV |
+| **Audio**: mp3, wav, flac, m4a, ogg, opus… | MP3 · M4A · WAV · FLAC · OGG · OPUS |
+| **PDF** | PNG / JPG (one image per page, in a folder) · TXT · DOCX |
+| **Word / ODT / RTF** | PDF · ODT · DOCX · TXT · MD · HTML · EPUB |
+| **Markdown / TXT / HTML** | PDF · DOCX · HTML · MD · TXT · EPUB |
+| **EPUB** | PDF · DOCX · MD · HTML · TXT |
+| **Spreadsheets**: xlsx, xls, ods | PDF · XLSX · ODS · CSV |
+| **Slides**: pptx, ppt, odp | PDF · PNG (one per slide) · PPTX · ODP |
+| **Subtitles**: srt, vtt | SRT · VTT · TXT (plain dialogue) |
+| **Data**: csv, tsv, json | JSON · CSV · TSV · XLSX |
+| **Archives**: zip, tar.gz… | ZIP · TAR.GZ (repack) |
+| **Folders / mixed selections** | ZIP · TAR.GZ (and PDF if they're all images/PDFs) |
+
+¹ HEIC needs the optional `pillow-heif` package.
+
+### Tools (`Alt`)
+
+| Tool | For | What it does |
+| :-- | :-- | :-- |
+| **Compress** | images, video, audio, PDF | Images: quality slider, max-size presets and a live size estimate. GIF/WEBP animations keep every frame. Video: High / Balanced / Small presets (H.264). Audio: bitrate. PDF: Print / eBook / Screen (Ghostscript). |
+| **Resize** | images | By percent, long edge or "fit inside W×H", plus rotate. Shows the result size as you type. |
+| **Clean EXIF** | images | Removes camera, GPS and other metadata. The photo stays upright. |
+| **OCR** | images | Reads text out of images (Tesseract): saved as `.txt` beside the image and copied to the clipboard. |
+| **Trim** | video, audio | Range slider over a filmstrip or waveform. Frame-accurate, or "Fast cut" without re-encoding. |
+| **Mute** / **Audio** | video | Drop the audio track / save just the audio. |
+| **Normalize** | audio | Even out loudness (EBU R128). |
+| **Merge** | 2+ PDFs/images | One combined PDF. |
+| **Split** / **Rotate** / **Images** | PDF | One PDF per page (in a folder) / rotate all pages / pull out the embedded images. |
+| **Extract** | zip, tar, tar.gz… | Unpacks next to the archive (no `photos/photos/` nesting). |
+
+### Actions (`Ctrl`)
+
+| Action | What it does |
+| :-- | :-- |
+| **Float** | Puts the files on a small always-on-top **shelf**. Drag them back out into a browser, chat or another folder later. `Space` previews, `Del` removes. |
+| **Copy** / **Move** | Pick a folder (it remembers the last one). |
+| **Copy Path** | Full path(s) to the clipboard. |
+| **Terminal** | Opens your terminal in that folder (`$TERMINAL`, Ptyxis, GNOME Console, GNOME Terminal, Konsole, kitty, Alacritty, WezTerm, foot, xfce4-terminal…). |
+| **ZIP** | One `.zip` next to the files. |
+| **SHA-256** | Checksum(s) to the clipboard. |
+
+---
+
+## Other ways to open a wheel
+
+Dragging with a key tap needs global input, which **X11** provides. On **Wayland** (default GNOME
+and KDE) apps can't watch global input, so use one of these. Each opens the same wheel:
+
+- **Right-click menu.** In Preferences → System, click **Add to App Menu**. That adds
+  *Scripts → Open-Tangerine — Convert/Tools/Actions* to Files (Nautilus), an *Open-Tangerine* submenu
+  to Dolphin, and entries to Nemo.
+- **Keyboard shortcut.** In your desktop's keyboard settings, bind a key to
+  `tangerine-linux --summon convert` (or `tools` / `actions`). The wheel opens under the pointer;
+  drag files onto it, or click a slice to pick files.
+- **Tray icon.** Click it for the Convert wheel, or use its menu for the others, the shelf and
+  recent results.
+
+### Command line
 
 ```text
-open-tangerine-linux/
-├── pyproject.toml                  # Package metadata & CLI script entry point
-├── README.md                       # Project documentation
-└── src/
-    └── tangerine/
-        ├── __init__.py
-        ├── main.py                 # Application bootstrap & QApplication event loop
-        ├── config.py               # Wheel geometry, file extensions, & contextual slice rules
-        ├── core/
-        │   ├── __init__.py
-        │   ├── dispatcher.py       # Non-destructive path resolver & worker router
-        │   ├── image_worker.py     # Pillow image conversions, compression, resize, EXIF strip
-        │   ├── pdf_worker.py       # pypdf merging, splitting, text & embedded image extraction
-        │   ├── media_worker.py     # FFmpeg audio/video conversion, compression, & trimming
-        │   ├── doc_worker.py       # SVG rendering, SRT/VTT subtitles, CSV/JSON, & SHA-256
-        │   └── action_worker.py    # Drag-out Floating Shelf, clipboard, terminal, & zip actions
-        ├── services/
-        │   ├── __init__.py
-        │   └── hotkey_listener.py  # Global pynput Drag + Modifier state machine
-        └── ui/
-            ├── __init__.py
-            ├── theme.py            # Design tokens & reusable PyQt6 QSS stylesheet
-            ├── icons.py            # Resolution-independent QPainterPath vector icon engine
-            ├── dialogs.py          # Interactive Compress, Resize/Rotate, & Media Trim modals
-            ├── radial_overlay.py   # 60 FPS Liquid Glass frameless radial drop widget
-            └── tray_icon.py        # System tray integration & completion notifications
-```
-## Installation Guide
-1. **System Prerequisites**
-Install python3, venv, and ffmpeg (required for audio/video conversion and trimming). Optionally install pandoc or libreoffice for document conversions (.docx / .epub).
-
-**Ubuntu / Debian / Linux Mint / Pop!_OS:**
-```bash
-sudo apt update
-sudo apt install python3 python3-venv python3-pip ffmpeg pandoc -y
-```
-**Fedora:**
-```bash
-sudo dnf install python3 python3-pip ffmpeg pandoc -y
-```
-**Arch Linux / Manjaro:**
-```bash
-sudo pacman -S python python-pip ffmpeg pandoc
+tangerine-linux                         start (lives in the tray)
+tangerine-linux FILE… [-m convert|tools|actions]
+                                        open a wheel for these files
+tangerine-linux --summon [convert|tools|actions]
+                                        open an empty wheel under the pointer
+tangerine-linux --preferences           open Preferences
+tangerine-linux --quit                  quit the running instance
+tangerine-linux --version
 ```
 
-2. **Clone & Set Up Virtual Environment**
-```bash
-git clone https://github.com/yourusername/open-tangerine-linux.git
-cd open-tangerine-linux
+Only one instance runs. Later calls are handed to the running one, so they're instant.
 
-# Create and activate virtual environment
-python3 -m venv venv
-source venv/bin/activate
-```
-3. **Install Package & Dependencies**
-Install the project in editable mode using pip:
+---
+
+## Installation
+
+### 1. System packages
+
+Python 3.10+ and PyQt6 are required. Everything else is optional: missing tools just dim the
+slices that need them, and **Preferences → Components** shows what's missing with a copyable
+install command.
+
+| Tool | Unlocks |
+| :-- | :-- |
+| `ffmpeg` | all video/audio conversion, compress, trim, mute, normalize, GIF ↔ video |
+| `libreoffice` | Word/ODT/spreadsheet/slide conversion, PDF → DOCX |
+| `pandoc` | Markdown/HTML/EPUB ↔ DOCX/EPUB |
+| `poppler-utils` (`pdftoppm`) | PDF → PNG/JPG, slides → PNG |
+| `ghostscript` | PDF compression |
+| `tesseract-ocr` | OCR |
+| `pillow-heif` (pip) | opening HEIC photos |
+
+Ubuntu / Debian / Mint / Pop!_OS:
 ```bash
-pip install --upgrade pip
+sudo apt install python3 python3-venv ffmpeg libreoffice pandoc poppler-utils ghostscript tesseract-ocr
+```
+Fedora (full `ffmpeg` with H.264 comes from [RPM Fusion](https://rpmfusion.org/Configuration)):
+```bash
+sudo dnf install python3 ffmpeg libreoffice pandoc poppler-utils ghostscript tesseract
+```
+Arch / Manjaro:
+```bash
+sudo pacman -S python ffmpeg libreoffice-fresh pandoc poppler ghostscript tesseract tesseract-data-eng
+```
+
+### 2. Get the code and install
+
+```bash
+git clone https://github.com/usman619/tangerine_linux.git
+cd tangerine_linux
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -e .
-
-# Optional: Install HEIC / AVIF image support
-pip install pillow-heif
+pip install pillow-heif        # optional, for HEIC
 ```
-## Usage
-### Running the Application
-Once installed in your virtual environment, launch the background tray daemon with:
+
+### 3. Run
+
 ```bash
 tangerine-linux
 ```
-(Or run python3 -m tangerine.main directly).
 
-### How to Convert or Process Files
+The first launch shows a short welcome. Then open **Preferences** from the tray to:
 
-Open your Linux file manager (Nautilus / Files, Dolphin, Nemo, Thunar, etc.).
+- change the keys for each wheel (or turn drag gestures off)
+- save results next to the original or in a fixed folder
+- turn on *Replace originals* (originals go to the Trash) and *Show results in the file manager*
+- set image quality and PDF → image resolution
+- start at login, and **Add to App Menu** (app menu + file-manager right-click entries;
+  **Remove** undoes it)
 
-Click and start dragging one or more files.
+On GNOME the tray icon needs the *AppIndicator and KStatusNotifierItem Support* extension
+(preinstalled on Ubuntu). Without a tray, use the command-line options above.
 
-While holding the left mouse button down, tap your desired modifier key:
+---
 
-    - Tap Shift for Convert
-    - Tap Alt for Toolbox
-    - Tap Ctrl for Actions
+## Development
 
-Hover over your target slice on the radial wheel and release the mouse button.
+```bash
+.venv/bin/python -m unittest discover tests
+```
 
-Your converted file appears immediately right next to the original file!
+Use the project's virtualenv. A system or Anaconda `python` without PyQt6, Pillow and pypdf
+fails with `ModuleNotFoundError`. The tests render offscreen and use temporary settings and XDG
+folders, so they never open windows on your desktop or touch your real preferences.
+Media tests are skipped if `ffmpeg` isn't installed.
 
-**Linux Desktop Tip**: You only need to tap Shift, Alt, or Ctrl once after starting your drag to summon or switch wheels—you do not need to keep holding the key down when releasing the mouse button. This prevents your Linux file manager or window manager from intercepting Alt+Drop or Ctrl+Drop.
-
-### Display Server Notes (X11 vs. Wayland)
-
-- X11 Sessions (Ubuntu on Xorg, Linux Mint Cinnamon, XFCE, MATE, i3, AwesomeWM): Works out of the box with zero extra configuration.
-- Wayland Sessions (GNOME Wayland, KDE Plasma Wayland, Hyprland, Sway):
-
-1. Pure Wayland prevents windows from positioning themselves at arbitrary global cursor (x, y) coordinates. Force Qt to run through XWayland so the wheel spawns directly under your cursor:
-    ```bash
-    QT_QPA_PLATFORM=xcb tangerine-linux
-    ```
-2. If your Wayland compositor isolates keyboard events from pynput during drags, you can either summon the wheel from the System Tray icon or bind a global shortcut in your Desktop Environment settings.
+```text
+src/tangerine/
+├── main.py                    CLI, single instance, wiring
+├── config.py                  app constants, wheel geometry, file-type sets
+├── settings.py                Preferences (QSettings)
+├── core/                      no UI code; everything here runs in a worker thread
+│   ├── catalog.py             which slices a selection gets (single source of truth)
+│   ├── dispatcher.py          runs a slice: naming, no-overwrite, errors, savings, Trash
+│   ├── jobs.py                Job (cancel, progress, subprocess), JobResult, unique_path
+│   ├── deps.py                optional tools: detection and per-distro install commands
+│   ├── image_worker.py        Pillow: convert, compress, resize, EXIF (animation-aware)
+│   ├── media_worker.py        ffmpeg/ffprobe: convert, compress, trim, previews
+│   ├── pdf_worker.py          pypdf + poppler + ghostscript
+│   ├── doc_worker.py          LibreOffice, pandoc, Qt text→PDF, SVG, subtitles, CSV/JSON
+│   ├── archive_worker.py      zip / tar.gz create, extract, repack
+│   └── action_worker.py       copy/move, terminal, checksums
+├── services/
+│   ├── hotkey_listener.py     drag + key-tap detection (pynput, X11)
+│   ├── ipc.py                 single-instance socket
+│   └── desktop_integration.py app menu, file-manager menus, autostart
+├── resources/                 app-icon.png, tray-icon.png (python tools/make_icons.py
+│                              rebuilds them from assests/icon-source.png)
+└── ui/
+    ├── radial_overlay.py      the wheel
+    ├── task_runner.py         runs jobs off the UI thread, toasts, history
+    ├── dialogs.py             Compress / Resize / Trim
+    ├── toast.py, shelf.py, preferences.py, tray_icon.py, desktop.py
+    └── theme.py, icons.py     design tokens, QSS, vector icons, app/tray icon
+```
 
 ## Acknowledgements
 
-- Inspired by the original macOS concept Tangerine for Mac (https://tangerineformac.com/#).
-- Inspired by the open-source initiative Open-Tangerine (https://github.com/sintaxerror-pvt/Open-Tangerine).
+- Concept: [Tangerine for Mac](https://tangerineformac.com/).
+- Inspired by the open-source [Open-Tangerine](https://github.com/sintaxerrorpvtltd/Open-Tangerine) initiative.

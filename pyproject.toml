@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "tangerine-linux"
 version = "0.1.0"
-description = "Drag + Shift local file converter radial wheel for Linux"
+description = "Drag a file, tap a key, drop it on a wheel: local file conversion and tools for Linux"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
@@ -15,11 +15,17 @@ dependencies = [
     "pynput>=1.7.6",
 ]
 
+[project.optional-dependencies]
+heic = ["pillow-heif>=0.16"]
+
 [project.scripts]
 tangerine-linux = "tangerine.main:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+tangerine = ["resources/*.png"]
 
 [tool.pyright]
 venvPath = "."

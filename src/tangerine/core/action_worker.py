@@ -1,145 +1,106 @@
+"""File actions (Ctrl wheel). Pure functions: no Qt widgets, safe to call off the GUI thread.
+
+Clipboard writes and folder pickers happen in the UI layer; these helpers
+compute text or perform file operations and report what they did.
+"""
+from __future__ import annotations
+
 import os
 import shutil
-import zipfile
 import subprocess
 from pathlib import Path
-from PyQt6.QtWidgets import (
-    QFileDialog, QLabel, QVBoxLayout, QHBoxLayout,
-    QDialog, QPushButton, QFrame
-)
-from PyQt6.QtGui import QGuiApplication, QPixmap, QDrag
-from PyQt6.QtCore import Qt, QMimeData, QUrl
 
-from tangerine.ui.theme import get_app_stylesheet
 from tangerine.core.doc_worker import DocWorker
+from tangerine.core.jobs import Job, unique_path
+
+# (binary, args-before-dir) — first one found wins. $TERMINAL is tried before these.
+TERMINALS: list[tuple[str, list[str]]] = [
+    ("ptyxis", ["--new-window", "--working-directory={dir}"]),
+    ("kgx", ["--working-directory={dir}"]),
+    ("gnome-terminal", ["--working-directory={dir}"]),
+    ("konsole", ["--workdir", "{dir}"]),
+    ("xfce4-terminal", ["--working-directory={dir}"]),
+    ("mate-terminal", ["--working-directory={dir}"]),
+    ("tilix", ["--working-directory={dir}"]),
+    ("terminator", ["--working-directory={dir}"]),
+    ("kitty", ["--directory", "{dir}"]),
+    ("alacritty", ["--working-directory", "{dir}"]),
+    ("wezterm", ["start", "--cwd", "{dir}"]),
+    ("foot", ["--working-directory={dir}"]),
+    ("xterm", []),
+]
 
 
-class FloatingShelfWindow(QDialog):
-    """Always-on-top Picture-in-Picture shelf that supports DRAGGING FILES OUT into other apps."""
-    _open_windows: list["FloatingShelfWindow"] = []
-
-    def __init__(self, file_paths: list[str]):
-        super().__init__()
-        self.file_paths = [Path(p) for p in file_paths if os.path.exists(p)]
-        self.setWindowTitle("Tangerine Float Shelf")
-        self.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.Tool | Qt.WindowType.FramelessWindowHint)
-        self.setStyleSheet(get_app_stylesheet())
-
-        outer = QVBoxLayout(self)
-        outer.setContentsMargins(0, 0, 0, 0)
-
-        card = QFrame()
-        card.setObjectName("Card")
-        layout = QVBoxLayout(card)
-        layout.setSpacing(8)
-
-        # Header Bar
-        header = QHBoxLayout()
-        title = QLabel(f"Floating Shelf ({len(self.file_paths)} file{'s' if len(self.file_paths) > 1 else ''})")
-        title.setObjectName("HeadingLabel")
-        close_btn = QPushButton("Close")
-        close_btn.setFixedWidth(64)
-        close_btn.clicked.connect(self.close)
-        header.addWidget(title)
-        header.addStretch()
-        header.addWidget(close_btn)
-        layout.addLayout(header)
-
-        # Preview Area
-        preview = QLabel()
-        preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        first = self.file_paths[0]
-        pixmap = QPixmap(str(first))
-        if not pixmap.isNull():
-            preview.setPixmap(pixmap.scaled(260, 200, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
-        else:
-            names = "\n".join(p.name for p in self.file_paths[:4])
-            preview.setText(f"{names}\n\n({first.stat().st_size // 1024} KB)")
-        layout.addWidget(preview)
-
-        hint = QLabel("Drag anywhere from this card to drop files into another app")
-        hint.setObjectName("MutedLabel")
-        hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(hint)
-
-        outer.addWidget(card)
-        self.resize(310, 290)
-        self.show()
-        FloatingShelfWindow._open_windows.append(self)
-
-    def mousePressEvent(self, event) -> None:
-        if event.button() == Qt.MouseButton.LeftButton:
-            drag = QDrag(self)
-            mime = QMimeData()
-            mime.setUrls([QUrl.fromLocalFile(str(p)) for p in self.file_paths])
-            drag.setMimeData(mime)
-            drag.exec(Qt.DropAction.CopyAction)
+def _folder_of(path: str | Path) -> Path:
+    p = Path(path)
+    return p if p.is_dir() else p.parent
 
 
 class ActionWorker:
     @staticmethod
-    def copy_path(file_paths: list[str]) -> str:
-        clipboard = QGuiApplication.clipboard()
-        paths_str = "\n".join(os.path.abspath(p) for p in file_paths)
-        if clipboard is not None:
-            clipboard.setText(paths_str)
-        return f"Copied {len(file_paths)} path(s)"
+    def path_text(file_paths: list[str]) -> str:
+        return "\n".join(os.path.abspath(p) for p in file_paths)
 
     @staticmethod
-    def copy_sha256(file_paths: list[str]) -> str:
-        hashes = []
-        for fp in file_paths:
-            p = Path(fp)
-            digest = DocWorker.compute_sha256(p)
-            hashes.append(f"{digest}  {p.name}")
-        clipboard = QGuiApplication.clipboard()
-        if clipboard is not None:
-            clipboard.setText("\n".join(hashes))
-        return f"SHA-256 copied ({hashes[0][:12]}...)"
+    def sha256_text(file_paths: list[str], job: Job | None = None) -> str:
+        job = job or Job()
+        lines = []
+        files = [Path(p) for p in file_paths if Path(p).is_file()]
+        job.begin(len(files))
+        for i, p in enumerate(files):
+            job.step = i
+            job.check()
+            job.report(None, f"Hashing {p.name}")
+            lines.append(f"{DocWorker.compute_sha256(p)}  {p.name}")
+        return "\n".join(lines)
+
+    @staticmethod
+    def terminal_command(folder: Path) -> list[str] | None:
+        env_term = os.environ.get("TERMINAL")
+        candidates = ([(env_term, [])] if env_term else []) + TERMINALS
+        desktop = os.environ.get("XDG_CURRENT_DESKTOP", "").lower()
+        if "kde" in desktop:
+            candidates.sort(key=lambda c: c[0] != "konsole")
+        elif "xfce" in desktop:
+            candidates.sort(key=lambda c: c[0] != "xfce4-terminal")
+        for binary, args in candidates:
+            exe = shutil.which(binary)
+            if exe:
+                return [exe, *(a.format(dir=folder) for a in args)]
+        return None
 
     @staticmethod
     def open_terminal(file_path: str) -> str:
-        folder = str(Path(file_path).parent)
-        terminals = [
-            ["gnome-terminal", f"--working-directory={folder}"],
-            ["konsole", "--workdir", folder],
-            ["xfce4-terminal", f"--working-directory={folder}"],
-            ["kitty", "--directory", folder],
-            ["alacritty", "--working-directory", folder],
-            ["x-terminal-emulator", f"--working-directory={folder}"],
-            ["xdg-open", folder],
-        ]
-        for cmd in terminals:
-            if shutil.which(cmd[0]):
-                subprocess.Popen(cmd)
-                return f"Opened in {cmd[0]}"
-        return "Could not find terminal"
+        folder = _folder_of(file_path)
+        cmd = ActionWorker.terminal_command(folder)
+        if cmd is None:
+            raise FileNotFoundError("No terminal emulator found. Set $TERMINAL to your terminal's command.")
+        subprocess.Popen(cmd, cwd=folder, start_new_session=True,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return f"Opened {Path(cmd[0]).name} in {folder.name or folder}"
 
     @staticmethod
-    def float_files(file_paths: list[str]) -> str:
-        FloatingShelfWindow(file_paths)
-        return f"Floating {len(file_paths)} file(s)"
-
-    @staticmethod
-    def copy_or_move_files(file_paths: list[str], move: bool = False) -> str:
-        dest_dir = QFileDialog.getExistingDirectory(None, "Select Destination Folder")
-        if not dest_dir:
-            return "Cancelled"
-        dest_path = Path(dest_dir)
-        for fp in file_paths:
+    def copy_or_move_files(file_paths: list[str], dest_dir: str | Path, move: bool = False,
+                           job: Job | None = None) -> list[Path]:
+        job = job or Job()
+        dest = Path(dest_dir)
+        if not dest.is_dir():
+            raise NotADirectoryError(f"{dest} is not a folder")
+        done: list[Path] = []
+        job.begin(len(file_paths))
+        for i, fp in enumerate(file_paths):
+            job.step = i
+            job.check()
             src = Path(fp)
-            target = dest_path / src.name
+            job.report(None, src.name)
+            if src.resolve().parent == dest.resolve():
+                continue  # already there
+            target = unique_path(dest / src.name)
             if move:
-                shutil.move(str(src), str(target))
+                shutil.move(str(src), target)
+            elif src.is_dir():
+                shutil.copytree(src, target)
             else:
-                shutil.copy2(str(src), str(target))
-        verb = "Moved" if move else "Copied"
-        return f"{verb} {len(file_paths)} file(s) to {dest_path.name}"
-
-    @staticmethod
-    def zip_for_share(file_paths: list[str], out_zip: Path) -> str:
-        with zipfile.ZipFile(out_zip, "w", zipfile.ZIP_DEFLATED) as zf:
-            for fp in file_paths:
-                p = Path(fp)
-                zf.write(p, arcname=p.name)
-        return out_zip.name
+                shutil.copy2(src, target)
+            done.append(target)
+        return done
